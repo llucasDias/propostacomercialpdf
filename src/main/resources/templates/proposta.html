@@ -1,0 +1,76 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Proposta Comercial</title>
+
+    <link rel="stylesheet" th:href="@{/css/proposta.css}">
+</head>
+
+<body>
+
+<h1>Proposta Comercial</h1>
+
+<!-- MENSAGEM DE ERRO -->
+<div th:if="${erro}" class="alert-error">
+    ⚠️ <span th:text="${erro}"></span>
+</div>
+
+<!-- BUSCA -->
+<form class="search-box" method="post" th:action="@{/propostas/buscar}">
+    <input type="text" name="numeroProposta"
+           placeholder="Digite o número da Proposta" required>
+    <button class="btn-primary" type="submit">Buscar</button>
+</form>
+
+<!-- RESULTADO -->
+<div th:if="${proposta != null}">
+
+    <div class="info">
+        <div>
+            <strong>Cliente</strong><br>
+            <span th:text="${proposta.nomeCliente()}"></span>
+        </div>
+        <div>
+            <strong>Nº Proposta</strong><br>
+            <span th:text="${proposta.numeroProposta()}"></span>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Item</th>
+            <th>Produto</th>
+            <th>Qtd</th>
+            <th>Valor Unit</th>
+            <th>Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${produtos}">
+            <td th:text="${p.item()}"></td>
+            <td th:text="${p.descriProd()}"></td>
+            <td th:text="${p.quantidade()}"></td>
+            <td th:text="${p.precoUnit()}"></td>
+            <td th:text="${p.valorTotal()}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="actions">
+        <a class="button btn-primary"
+           th:href="@{/api/propostas/{n}/pdf(n=${proposta.numeroProposta()})}"
+           target="_blank">
+            Gerar PDF
+        </a>
+
+        <a class="button btn-secondary" th:href="@{/propostas}">
+            Voltar
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>
