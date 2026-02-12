@@ -65,6 +65,7 @@ public class ProdutoService {
                 ((Number) map.get("ADZ_QTDVEN")).doubleValue(),
                 (String) map.get("ADZ_UM"),
                 ((Number) map.get("ADZ_PRCVEN")).doubleValue(),
+                ((Number) map.get("ADZ_XPESO")).doubleValue (),
                 ((Number) map.get("ADZ_XPESOT")).doubleValue(),
                 ((Number) map.get("ADZ_TOTAL")).doubleValue(),
                 ((Number) map.get("ADZ_XPIPI")).doubleValue(),

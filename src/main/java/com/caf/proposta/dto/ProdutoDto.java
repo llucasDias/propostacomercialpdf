@@ -17,6 +17,7 @@ public record ProdutoDto(
         double quantidade,
         String unidade,
         double precoUnit,
+        double pesoUnit,
         double pesoTotal,
         double valorTotal,
         double percentualIpi,

@@ -56,12 +56,12 @@ public class PdfPropostaService {
             document.open();
 
             /* ================= TABELA DE ITENS ================= */
-            float[] larguras = {5f, 30f, 7f, 5f, 3f, 5f, 8f, 9f, 4f, 5f};
+            float[] larguras = {5f, 30f, 5f, 7f, 8f, 3f, 8f, 9f, 4f, 5f};
             PdfPTable tableItens = new PdfPTable(larguras);
             tableItens.setWidthPercentage(100);
             tableItens.setHeaderRows(1);
 
-            String[] headers = {"Item", "Produto", "NCM", "Qtd", "UN", "Peso", "V. Unit", "V. Total", "%IPI", "%ICMS"};
+            String[] headers = {"Item", "Produto", "Qtd", "Peso Unit.", "Valor Unit.", "UN", "Peso Total", "V. Total", "%IPI", "%ICMS"};
             for (String h : headers) {
                 PdfPCell hCell = new PdfPCell(new Phrase(h, fontTHead));
                 hCell.setBackgroundColor(Color.BLACK);
@@ -73,11 +73,11 @@ public class PdfPropostaService {
             for (ProdutoDto prod : produtos) {
                 tableItens.addCell(formatCell(prod.item(), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(prod.descriProd(), fontTBody, Element.ALIGN_LEFT));
-                tableItens.addCell(formatCell(prod.ncm(), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(String.valueOf(prod.quantidade()), fontTBody, Element.ALIGN_CENTER));
+                tableItens.addCell(formatCell(String.format("%.2f", prod.pesoUnit()), fontTBody, Element.ALIGN_CENTER));
+                tableItens.addCell(formatCell(moeda.format(prod.precoUnit()), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(String.valueOf(prod.unidade()), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(String.format("%.2f", prod.pesoTotal()), fontTBody, Element.ALIGN_CENTER));
-                tableItens.addCell(formatCell(moeda.format(prod.precoUnit()), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(moeda.format(prod.valorTotal()), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(prod.percentualIpi() + "%", fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(prod.percentualIcms() + "%", fontTBody, Element.ALIGN_CENTER));
@@ -187,24 +187,53 @@ public class PdfPropostaService {
             tableCliente.writeSelectedRows(0, -1, 30, document.getPageSize().getHeight() - 85, cb);
 
             // 3. RODAPÉ FIXO
-            PdfPTable tableFooter = new PdfPTable(new float[]{0.60f, 0.40f});
-            tableFooter.setTotalWidth(larguraUtil); tableFooter.setLockedWidth(true);
+            PdfPTable tableFooter = new PdfPTable(new float[]{0.40f, 0.60f});
+            tableFooter.setTotalWidth(larguraUtil);
+            tableFooter.setLockedWidth(true);
 
-            PdfPCell cF1 = new PdfPCell(); cF1.setBorder(Rectangle.BOX); cF1.setPadding(6); cF1.setBackgroundColor(new Color(245, 245, 245));
+            PdfPCell cF1 = new PdfPCell();
+            cF1.setBorder(Rectangle.BOX);
+            cF1.setPadding(6);
+            cF1.setBackgroundColor(new Color(245, 245, 245));
+
             String cond = (dto.condicaoPagamento() != null) ? dto.condicaoPagamento().trim() : "";
-            Paragraph pF = new Paragraph("CONDIÇÕES GERAIS DE FORNECIMENTO", fRodT); pF.setLeading(10f);
-            pF.add(new Chunk("\nPagamento: " + cond ,fRodX));
+
+            Paragraph pF = new Paragraph("CONDIÇÕES GERAIS DE FORNECIMENTO", fRodT);
+            pF.setLeading(11f);
+            pF.add(new Chunk("\nPagamento: " + cond, fRodX));
             pF.add(new Chunk("\nFrete: " + dto.frete() + " | Validade da Proposta: 10 DIAS", fRodX));
             pF.add(new Chunk("\n"));
             pF.add(new Chunk("\nDias úteis de Fabricação: " + dto.diasFabricacao(), fNeg));
             pF.add(new Chunk("\nOs dias de fabricação contam a partir do fechamento desta proposta.", fRodX));
-            cF1.addElement(pF); tableFooter.addCell(cF1);
 
-            PdfPCell cF2 = new PdfPCell(); cF2.setBorder(Rectangle.NO_BORDER); cF2.setPaddingLeft(15);
-            Paragraph pO = new Paragraph("OBSERVAÇÕES:", fRodT); pO.add(new Chunk("\n" + (dto.observacao() != null ? dto.observacao().trim() : ""), fRodX));
-            cF2.addElement(pO); tableFooter.addCell(cF2);
+            cF1.addElement(pF);
+            tableFooter.addCell(cF1);
 
-            tableFooter.writeSelectedRows(0, -1, 30, 115, cb);
+            PdfPCell cF2 = new PdfPCell();
+            cF2.setBorder(Rectangle.NO_BORDER);
+            cF2.setPaddingLeft(15);
+
+            Paragraph pO = new Paragraph("OBSERVAÇÕES:", fRodT);
+            pO.setLeading(12f);
+            pO.add(new Chunk("\n" + (dto.observacao() != null ? dto.observacao().trim() : ""), fRodX));
+
+            cF2.addElement(pO);
+            tableFooter.addCell(cF2);
+
+            /*
+             * POSICIONAMENTO CORRETO PARA LOWAGIE
+             * document.bottom() já considera a margem inferior.
+             * O +25 sobe um pouco o bloco para dar mais espaço às observações.
+             */
+            float yFooter = document.bottom() + 25;
+
+            tableFooter.writeSelectedRows(
+                    0,
+                    -1,
+                    document.left(),
+                    yFooter,
+                    writer.getDirectContent()
+            );
         }
 
     }

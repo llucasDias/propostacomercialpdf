@@ -60,6 +60,7 @@ public class ProdutoRepository {
         ADZ.ADZ_QTDVEN,
         ADZ.ADZ_UM,
         ADZ.ADZ_PRCVEN,
+        ADZ.ADZ_XPESO,
         ADZ.ADZ_XPESOT,
         ADZ.ADZ_TOTAL,
         ADZ.ADZ_XPIPI,
