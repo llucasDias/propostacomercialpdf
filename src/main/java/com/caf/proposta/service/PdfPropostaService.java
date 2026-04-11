@@ -70,7 +70,31 @@ public class PdfPropostaService {
                 tableItens.addCell(hCell);
             }
 
+            int itensPorPagina = 9;
+            int contador = 0;
+
+
             for (ProdutoDto prod : produtos) {
+
+                if (contador > 0 && contador % itensPorPagina == 0) {
+                    document.add(tableItens);
+                    document.newPage();
+
+                    tableItens = new PdfPTable(larguras);
+                    tableItens.setWidthPercentage(100);
+                    tableItens.setHeaderRows(1);
+
+                    // recria header
+                    for (String h : headers) {
+                        PdfPCell hCell = new PdfPCell(new Phrase(h, fontTHead));
+                        hCell.setBackgroundColor(Color.BLACK);
+                        hCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                        hCell.setPadding(4);
+                        tableItens.addCell(hCell);
+                    }
+                }
+
+
                 tableItens.addCell(formatCell(prod.item(), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(prod.descriProd(), fontTBody, Element.ALIGN_LEFT));
                 tableItens.addCell(formatCell(String.valueOf(prod.quantidade()), fontTBody, Element.ALIGN_CENTER));
@@ -81,6 +105,8 @@ public class PdfPropostaService {
                 tableItens.addCell(formatCell(moeda.format(prod.valorTotal()), fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(prod.percentualIpi() + "%", fontTBody, Element.ALIGN_CENTER));
                 tableItens.addCell(formatCell(prod.percentualIcms() + "%", fontTBody, Element.ALIGN_CENTER));
+
+                contador++;
 
             }
             document.add(tableItens);
@@ -220,11 +246,7 @@ public class PdfPropostaService {
             cF2.addElement(pO);
             tableFooter.addCell(cF2);
 
-            /*
-             * POSICIONAMENTO CORRETO PARA LOWAGIE
-             * document.bottom() já considera a margem inferior.
-             * O +25 sobe um pouco o bloco para dar mais espaço às observações.
-             */
+
             float yFooter = document.bottom() + 25;
 
             tableFooter.writeSelectedRows(
@@ -235,6 +257,5 @@ public class PdfPropostaService {
                     writer.getDirectContent()
             );
         }
-
     }
 }
